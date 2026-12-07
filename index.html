@@ -45,9 +45,22 @@
   <a id="direto" href="https://script.google.com/macros/s/AKfycbwJODfoqjkSn7OyLsBbVJFPqEalaaoJJc92uIP6AZtWUOjGnxJfIkZE6ZpPVJSIsJicGw/exec">Demorando? Toque aqui</a>
 </div>
 <script>
+  // A mensagem só vale se vier de dentro do iframe do app. O domínio sozinho não basta:
+  // qualquer app Apps Script, de qualquer pessoa, roda em *-script.googleusercontent.com.
+  var frameApp = document.getElementById('app');
+  function veioDoApp(origem) {
+    var w = origem;
+    for (var i = 0; i < 6 && w; i++) {
+      if (w === frameApp.contentWindow) return true;
+      if (w === w.parent) return false;
+      w = w.parent;
+    }
+    return false;
+  }
   // Guarda a chave de acesso deste celular, pedida pelo app que roda dentro da página
   window.addEventListener('message', function (e) {
     if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+    try { if (!veioDoApp(e.source)) return; } catch (err) { return; }
     var d = e.data || {};
     try {
       if (d.tipo === 'gm-pedir-chave') e.source.postMessage({ tipo: 'gm-chave', chave: localStorage.getItem('gm_chave') || '' }, e.origin);
