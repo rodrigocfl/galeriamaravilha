@@ -300,9 +300,87 @@ nav button:not(.mais):active { transform: scale(.92); background: none; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=optional" rel="stylesheet">
+<style>
+/* Estoque e painel interativo (dez/2026) */
+.est-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.est-resumo div { background: var(--papel, #fffdf9); border: 1px solid var(--linha, #ebe1d1); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; cursor: default; }
+.est-resumo div:last-child { cursor: pointer; }
+.est-resumo b { font-size: 16px; white-space: nowrap; color: var(--navy, #5e1220); }
+.est-resumo span { font-size: 12px; color: var(--cinza, #8a7d74); }
+#dash { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+.dash-card { background: var(--papel, #fffdf9); border: 1px solid var(--linha, #ebe1d1); border-radius: 16px; padding: 14px; }
+.dash-card h3 { margin: 0 0 10px; }
+.dash-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dash-topo h3 { margin: 0; }
+.dash-seg { display: flex; background: #efe6d8; border-radius: 10px; padding: 3px; }
+.dash-seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--cinza, #8a7d74); font-size: 13px; font-weight: 500; }
+.dash-seg button.sel { background: #fff; color: var(--navy, #5e1220); font-weight: 600; box-shadow: 0 1px 3px rgba(63,11,21,.12); }
+.dash-det { margin: 12px 0 4px; display: flex; flex-direction: column; gap: 2px; }
+.dash-det b { font-family: "Cormorant Garamond", Georgia, serif; font-size: 34px; line-height: 1; color: var(--vinho-esc, #3f0b15); }
+.dash-det span { font-size: 13px; color: var(--texto, #2a1f1d); font-weight: 500; }
+.dash-det em { font-style: normal; font-size: 12px; color: var(--cinza, #8a7d74); }
+.dash-barras { display: flex; align-items: flex-end; gap: 6px; height: 132px; margin-top: 10px; }
+.dash-bar { flex: 1; height: 100%; border: 0; background: none; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 6px; border-radius: 0; }
+.dash-bar i { display: block; background: #e3d3bb; border-radius: 6px 6px 3px 3px; transition: height .3s ease, background .2s; }
+.dash-bar.qua i { background: #efd9a8; }
+.dash-bar.sel i { background: var(--navy, #5e1220); }
+.dash-bar span { font-size: 10.5px; color: var(--cinza, #8a7d74); text-align: center; letter-spacing: 0; }
+.dash-bar.sel span { color: var(--navy, #5e1220); font-weight: 600; }
+.dash-leg { display: flex; gap: 12px; align-items: center; font-size: 11px; color: var(--cinza, #8a7d74); margin-top: 8px; }
+.dash-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: -6px; }
+.dash-leg .sx { background: #e3d3bb; } .dash-leg .qa { background: #efd9a8; }
+.dash-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dash-card.mini { display: flex; flex-direction: column; gap: 4px; }
+.dash-card.mini span { font-size: 12px; color: var(--cinza, #8a7d74); }
+.dash-card.mini b { font-size: 22px; color: var(--vinho-esc, #3f0b15); }
+.dash-card.mini em { font-style: normal; font-size: 12px; color: var(--cinza, #8a7d74); }
+.dash-card.mini em.sobe { color: #2a6b5f; font-weight: 600; }
+.dash-card.mini em.desce { color: #a3402a; font-weight: 600; }
+.dash-sub { margin: -4px 0 10px; font-size: 12px; color: var(--cinza, #8a7d74); }
+.dash-linha { display: grid; grid-template-columns: 92px 1fr 74px; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 2px; padding: 7px 0; border-bottom: 1px solid #f1e8da; }
+.dash-linha:last-of-type { border-bottom: 0; }
+.dash-linha .nome { font-size: 13px; color: var(--texto, #2a1f1d); }
+.dash-linha .trilho { height: 10px; background: #f1e8da; border-radius: 5px; overflow: hidden; }
+.dash-linha .trilho i { display: block; height: 100%; background: #2a6b5f; border-radius: 5px; }
+.dash-linha .trilho.ouro i { background: var(--ouro, #c6a26b); }
+.dash-linha b { font-size: 13px; text-align: right; color: var(--vinho-esc, #3f0b15); }
+.dash-linha small { grid-column: 2 / 4; font-size: 11px; color: var(--cinza, #8a7d74); }
+.dash-linha.alerta-f .trilho i { background: #c9523f; }
+.dash-linha.alerta-f .nome { font-weight: 600; color: #a3402a; }
+.dash-perg { margin-top: 10px; width: 100%; height: 40px; border-radius: 12px; border: 1px solid var(--linha, #ebe1d1); background: #faf5ee; color: var(--navy, #5e1220); font-size: 13px; font-weight: 600; }
+.albee-card .chips .chip { cursor: pointer; }
+
+</style>
+<link rel="stylesheet" href="/albee/albee.css?v=12">
+<style id="ajuste-toque">
+/* Ajuste de toque e telas estreitas (22/12/2026) */
+button, .chip, .item, .num, .acao, .degrau, a, label, summary { touch-action: manipulation; }
+.chip { display: inline-flex; align-items: center; min-height: 42px; }
+.dash-seg button { height: 40px; }
+.fechar-x { width: 44px; height: 44px; line-height: 44px; top: 4px; right: 8px; }
+.modal-topo { height: 52px; }
+.link, .link.excluir { display: inline-flex; align-items: center; min-height: 42px; padding: 0 2px; margin: 0 18px 0 0; }
+.link.excluir.confirmar { min-height: 42px; margin-top: 0; padding: 0 12px; }
+.peca-sac .dir .link { margin-right: 0; }
+details.hist summary { min-height: 44px; }
+.alb-chip { height: 42px; border-radius: 21px; }
+.alb-entrada textarea::placeholder { white-space: nowrap; }
+.num:not(.destaque) b { font-size: clamp(18px, 6.1vw, 27px); white-space: nowrap; }
+.num:not(.destaque) { min-width: 0; padding-left: 12px; padding-right: 10px; } .num:not(.destaque)::before { left: 12px; }
+.degrau em { font-size: clamp(11px, 3.4vw, 12.5px); white-space: nowrap; }
+/* rodapé: cada item com a largura do seu nome, e o + continua no centro */
+nav { padding: 0 2px !important; }
+nav button.mais { flex: 0 0 56px !important; }
+nav button[data-t="inicio"] { flex: 1 1 27px; } nav button[data-t="sacolinhas"] { flex: 1 1 53px; } nav button[data-t="clientes"] { flex: 1 1 38px; }
+nav button[data-t="estoque"] { flex: 1 1 44px; } nav button[data-t="caixa"], nav button.alb-nav { flex: 1 1 37px; }
+/* janelas: altura real da tela do celular e largura contida com o aparelho deitado */
+.modal { justify-content: center; }
+.modal-caixa { max-width: 560px; max-height: 88dvh; }
+</style>
 </head>
 <body>
 <div id="splash"><div class="ini"></div><div class="nome-splash">Galeria Maravilha</div><div class="carrega"><i></i></div></div>
+<script>/* com dados guardados da última visita, nem mostra a abertura */ try { if (localStorage.getItem('gm_init') && localStorage.getItem('gm_chave')) document.getElementById('splash').remove(); } catch (e) {}</script>
 <div id="tela-pin">
   <div class="ini pin-logo"></div>
   <p>Digite a senha do app</p>
@@ -318,7 +396,12 @@ nav button:not(.mais):active { transform: scale(.92); background: none; }
   <!-- INÍCIO -->
   <section id="t-inicio" class="tela ativa">
     <div class="grade" id="painel"></div>
-    <h3>Buscar peça</h3>
+    <div id="dash"></div>
+  </section>
+
+  <!-- ESTOQUE -->
+  <section id="t-estoque" class="tela">
+    <div class="est-resumo" id="est-resumo"></div>
     <input id="busca" placeholder="Código ou nome da peça ou cliente" autocomplete="off">
     <div class="chips" style="margin-top:10px" id="filtros">
       <span class="chip sel" data-f="todas">Todas</span>
@@ -434,6 +517,7 @@ nav button:not(.mais):active { transform: scale(.92); background: none; }
   <button data-t="sacolinhas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span class="rot">Sacolinhas</span></button>
   <button data-t="mais" class="mais" aria-label="Vender ou cadastrar peça"><span class="bola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
   <button data-t="clientes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8"/><path d="M17.5 14.8c1.6.6 2.7 2.3 3 4.7"/></svg><span class="rot">Clientes</span></button>
+  <button data-t="estoque"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8 12 4l8.5 4v8.5L12 20.5 3.5 16.5z"/><path d="M3.5 8 12 12l8.5-4M12 12v8.5"/></svg><span class="rot">Estoque</span></button>
   <button data-t="caixa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><path d="M3.5 10.5h17"/><path d="M16 14.5h1.5"/></svg><span class="rot">Caixa</span></button>
 </nav>
 
@@ -451,7 +535,7 @@ function avisarPronto() {}
 function lerChave() { return S.chaveMem || ''; }
 function salvarChave(k) {
   S.chaveMem = k || '';
-  try { if (k) localStorage.setItem('gm_chave', k); else localStorage.removeItem('gm_chave'); } catch (e) {}
+  try { if (k) localStorage.setItem('gm_chave', k); else { localStorage.removeItem('gm_chave'); localStorage.removeItem('gm_init'); } } catch (e) {}
 }
 function buscarChaveGuardada() {
   let k = '';
@@ -539,12 +623,13 @@ function copiarAntigo(txt) {
 }
 
 /* ---------- navegação ---------- */
-const TITULOS = { inicio: 'Início', vender: 'Vender', sacolinhas: 'Sacolinhas', nova: 'Nova peça', clientes: 'Clientes', caixa: 'Caixa' };
+const TITULOS = { inicio: 'Início', vender: 'Vender', sacolinhas: 'Sacolinhas', nova: 'Nova peça', clientes: 'Clientes', caixa: 'Caixa', estoque: 'Estoque' };
 function ir(t) {
   document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === 't-' + t));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('ativo', b.dataset.t === t || (b.dataset.t === 'mais' && (t === 'vender' || t === 'nova'))));
   if (S.pronto) $('sub').textContent = TITULOS[t] || '';
-  if (t === 'inicio') { atualizarPainel(); buscar(); }
+  if (t === 'inicio') { atualizarPainel(); carregarDash(); }
+  if (t === 'estoque') { buscar(); resumoEstoque(); }
   if (t === 'clientes') carregarClientes();
   if (t === 'sacolinhas') carregarSacolinhas();
   if (t === 'caixa') carregarCaixa();
@@ -557,6 +642,7 @@ function abrirMais() {
   $('modal-conteudo').innerHTML = '<div class="topo-cartao"><b>O que vamos fazer?</b></div><div class="acoes-mais">' +
     '<button class="acao" onclick="fecharModal(); ir(\'vender\')"><span class="ic-acao">' + ICONE_VENDER + '</span><span><b>Vender peça</b><span>Lançar venda pelo código</span></span></button>' +
     '<button class="acao" onclick="fecharModal(); ir(\'nova\')"><span class="ic-acao">' + ICONE_NOVA + '</span><span><b>Cadastrar peça</b><span>Peça nova no estoque, com legenda</span></span></button>' +
+    '<button class="acao" onclick="fecharModal(); if (window.Albee) Albee.abrir(\'sync\', true)"><span class="ic-acao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg></span><span><b>Sincronizar garimpo</b><span>Lê o grupo e lança com o seu ok</span></span></button>' +
     '</div>';
   $('modal').classList.add('aberto');
 }
@@ -634,8 +720,8 @@ function desenharPainel(p) {
     '<div class="num destaque" onclick="abrirVendasSemana()"><span>Vendas da semana</span><b>' + brl(p.vendasSemana) + '</b><em>ver o que foi vendido ›</em></div>' +
     '<div class="num coral" onclick="irSacolinhas(\'cobrar\')"><span>A receber</span><b>' + brl(p.aReceber) + '</b><em>ver sacolinhas ›</em></div>' +
     '<div class="num laranja" onclick="irSacolinhas(\'enviar\')"><span>Pagas p/ enviar</span><b>' + p.paraEnviar + '<small> peça' + (p.paraEnviar === 1 ? '' : 's') + '</small></b><em>ver sacolinhas ›</em></div>' +
-    '<div class="num salvia"><span>Em estoque</span><b>' + p.emEstoque + '<small> peça' + (p.emEstoque === 1 ? '' : 's') + '</small></b></div>' +
-    '<div class="num amarelo" onclick="filtrar(\'encalhadas\')"><span>Encalhadas</span><b>' + p.encalhadas + '</b><em>2+ garimpos ›</em></div>';
+    '<div class="num salvia" onclick="irEstoque(\'estoque\')"><span>Em estoque</span><b>' + p.emEstoque + '<small> peça' + (p.emEstoque === 1 ? '' : 's') + '</small></b><em>ver estoque ›</em></div>' +
+    '<div class="num amarelo" onclick="irEstoque(\'encalhadas\')"><span>Encalhadas</span><b>' + p.encalhadas + '</b><em>2+ garimpos ›</em></div>';
 }
 function saudar() {
   const h = new Date().getHours();
@@ -644,7 +730,7 @@ function saudar() {
   try { dia = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); dia = dia.charAt(0).toUpperCase() + dia.slice(1); } catch (e) {}
   $('saudacao').innerHTML = '<b>' + oi + '</b>' + (dia ? '<span>' + esc(dia) + '</span>' : '');
 }
-function atualizarPainel() { chamar('painel').then(desenharPainel); }
+function atualizarPainel() { chamar('painel').then(p => { S.painel = p; desenharPainel(p); resumoEstoque(); }); }
 
 let buscaTimer;
 $('busca').addEventListener('input', () => { clearTimeout(buscaTimer); buscaTimer = setTimeout(buscar, 350); });
@@ -1136,26 +1222,122 @@ function excluirCaixa(ev, i, b) {
     .catch(() => { ocupado(b, false); delete b.dataset.confirmar; b.textContent = b.dataset.original; b.classList.remove('confirmar'); });
 }
 
+/* ---------- estoque (tela própria) ---------- */
+const brl0 = n => 'R$ ' + Math.round(Number(n) || 0).toLocaleString('pt-BR');
+function irEstoque(f) {
+  S.filtro = f || 'todas';
+  document.querySelectorAll('#filtros .chip').forEach(c => c.classList.toggle('sel', c.dataset.f === S.filtro));
+  ir('estoque');
+}
+function resumoEstoque() {
+  const p = S.painel; if (!p || !$('est-resumo')) return;
+  $('est-resumo').innerHTML =
+    '<div><b>' + p.emEstoque + '</b><span>peça' + (p.emEstoque === 1 ? '' : 's') + ' em estoque</span></div>' +
+    '<div><b>' + brl0(p.valorEstoque) + '</b><span>em mercadoria</span></div>' +
+    '<div onclick="irEstoque(\'encalhadas\')"><b>' + p.encalhadas + '</b><span>encalhadas ›</span></div>';
+}
+
+/* ---------- painel interativo do Início ---------- */
+const DASH = { d: null, modo: 'semanas', sel: null };
+function carregarDash() {
+  // chamada silenciosa: se falhar, o Início fica só com os cartões
+  postar({ chave: lerChave(), fn: 'dashboard', args: [] })
+    .then(d => { DASH.d = d; DASH.sel = null; desenharDash(); })
+    .catch(() => { if (!DASH.d) $('dash').innerHTML = ''; });
+}
+function dashModo(m) { DASH.modo = m; DASH.sel = null; desenharDash(); }
+function dashSel(i) { DASH.sel = i; desenharDash(); }
+function perguntarAlbee(txt) { if (window.Albee) window.Albee.perguntar(txt); }
+function desenharDash() {
+  const d = DASH.d; if (!d) return;
+  let serie = DASH.modo === 'semanas' ? (d.semanas || []) : (d.garimpos || []);
+  if (DASH.modo === 'semanas') { const i0 = serie.findIndex(x => x.valor > 0); serie = i0 > 0 ? serie.slice(i0) : serie; }
+  const max = Math.max(1, ...serie.map(x => x.valor));
+  const sel = DASH.sel == null ? serie.length - 1 : DASH.sel;
+  const x = serie[sel];
+  const barras = serie.map((b, i) =>
+    '<button type="button" class="dash-bar' + (i === sel ? ' sel' : '') + (b.evento && /quarta/i.test(b.evento) ? ' qua' : '') + '" onclick="dashSel(' + i + ')" aria-label="' + esc(b.rot) + ': ' + brl(b.valor) + '">' +
+      '<i style="height:' + Math.max(4, Math.round(100 * b.valor / max)) + '%"></i><span>' + esc(b.rot) + '</span></button>').join('');
+  const detalhe = x ? '<div class="dash-det"><b>' + brl(x.valor) + '</b><span>' +
+    (DASH.modo === 'semanas' ? 'Semana de ' + esc(x.rot) : esc(x.evento) + ' · ' + esc(x.rot)) + '</span><em>' +
+    x.pecas + ' peça' + (x.pecas === 1 ? '' : 's') + ' · ' + x.clientes + ' cliente' + (x.clientes === 1 ? '' : 's') + ' · ticket ' + brl(x.ticket) + '</em></div>' : '<div class="vazio">Sem vendas ainda.</div>';
+
+  const mesNome = new Date().toLocaleDateString('pt-BR', { month: 'long' });
+  const ant = new Date(); ant.setDate(1); ant.setMonth(ant.getMonth() - 1);
+  const mesAnt = ant.toLocaleDateString('pt-BR', { month: 'long' });
+
+  const fx = d.faixas || [];
+  const pior = fx.filter(f => f.vendidas90 + f.emEstoque >= 5).sort((a, b) => a.giro - b.giro)[0];
+  const faixas = fx.map(f =>
+    '<div class="dash-linha' + (pior && f.faixa === pior.faixa ? ' alerta-f' : '') + '"><span class="nome">R$ ' + esc(f.faixa) + '</span>' +
+    '<span class="trilho"><i style="width:' + f.giro + '%"></i></span><b>' + f.giro + '%</b>' +
+    '<small>' + f.vendidas90 + ' vendidas · ' + f.emEstoque + ' paradas</small></div>').join('');
+
+  const cats = (d.categorias || []);
+  const maxCat = Math.max(1, ...cats.map(c => c.valor));
+  const categorias = cats.map(c =>
+    '<div class="dash-linha"><span class="nome">' + esc(c.categoria) + '</span>' +
+    '<span class="trilho ouro"><i style="width:' + Math.round(100 * c.valor / maxCat) + '%"></i></span><b>' + brl0(c.valor) + '</b>' +
+    '<small>' + c.pecas + ' vendidas · ' + c.emEstoque + ' em estoque</small></div>').join('');
+
+  $('dash').innerHTML =
+    '<div class="dash-card">' +
+      '<div class="dash-topo"><h3>Ritmo de vendas</h3><div class="dash-seg">' +
+        '<button type="button" class="' + (DASH.modo === 'semanas' ? 'sel' : '') + '" onclick="dashModo(\'semanas\')">Semanas</button>' +
+        '<button type="button" class="' + (DASH.modo === 'garimpos' ? 'sel' : '') + '" onclick="dashModo(\'garimpos\')">Garimpos</button></div></div>' +
+      detalhe +
+      '<div class="dash-barras">' + barras + '</div>' +
+      (DASH.modo === 'garimpos' ? '<div class="dash-leg"><i class="sx"></i>Sexta <i class="qa"></i>Quarta</div>' : '') +
+    '</div>' +
+    '<div class="dash-dupla">' +
+      '<div class="dash-card mini"><span>' + esc(mesNome.charAt(0).toUpperCase() + mesNome.slice(1)) + ' até hoje</span><b>' + brl0(d.mesAtual) + '</b>' +
+        '<em>' + esc(mesAnt) + ' no mesmo período: ' + brl0(d.mesAnterior) + '</em>' + '</div>' +
+      '<div class="dash-card mini"><span>Preço médio por peça</span><b>' + brl0(d.precoMedio90) + '</b><em>' + d.pecas90 + ' peças em 90 dias</em></div>' +
+    '</div>' +
+    '<div class="dash-card"><h3>Giro por faixa de preço</h3><p class="dash-sub">Das peças de cada faixa nos últimos 90 dias, quantas % venderam.</p>' + faixas +
+      (pior ? '<button type="button" class="dash-perg" onclick="perguntarAlbee(\'As peças de R$ ' + esc(pior.faixa) + ' giram menos (' + pior.giro + '%). O que você faria com elas?\')">Perguntar à Albee sobre R$ ' + esc(pior.faixa) + ' ›</button>' : '') +
+    '</div>' +
+    '<div class="dash-card"><h3>Categorias · 90 dias</h3>' + categorias + '</div>' +
+    '<div class="dash-card albee-card"><h3>Pergunte à Albee</h3><div class="chips">' +
+      ['O que eu levo para o garimpo de sexta?', 'Quem comprava e sumiu?', 'Como está este mês comparado ao anterior?', 'Quais peças eu deveria tirar do garimpo?']
+        .map(q => '<span class="chip" onclick="perguntarAlbee(\'' + q + '\')">' + esc(q) + '</span>').join('') +
+    '</div></div>';
+}
+
 /* ---------- início do app ---------- */
-function iniciar() {
-chamar('init').then(d => {
+function aplicarInit(d, primeira) {
   S.listas = d.listas; S.clientes = d.clientes; S.contatos = d.contatos || []; S.hoje = d.hoje; S.dia = d.diaSemana;
   S.pronto = true;
-  $('sub').textContent = TITULOS.inicio;
+  if (primeira) $('sub').textContent = TITULOS.inicio;
   const sp = $('splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 300); }
   avisarPronto();
+  S.painel = d.painel;
   desenharPainel(d.painel);
-  setTimeout(() => chamar('sacolinhasCompleto').then(guardarSacolinhas).catch(() => {}), 400);
+  carregarDash();
   preencherClientes();
-  $('v-evento').innerHTML = d.listas.eventos.map(e => '<option>' + esc(e) + '</option>').join('');
-  $('v-evento').value = d.diaSemana === 3 ? 'Quarta Maravilha' : 'Garimpo sexta';
-  $('n-origem').innerHTML = '<option value="">—</option>' + d.listas.origens.map(o => '<option>' + esc(o) + '</option>').join('');
-  ['v-data', 'n-data', 'c-data'].forEach(id => $(id).value = d.hoje);
   desenharCategorias();
   desenharCategoriasCaixa();
-  buscar();
-}).catch(() => { avisarPronto(); const sp = $('splash'); if (sp) sp.remove(); if (!$('tela-pin').classList.contains('aberta')) $('sub').textContent = 'ERRO AO CARREGAR'; });
+  if (primeira) {
+    setTimeout(() => chamar('sacolinhasCompleto').then(guardarSacolinhas).catch(() => {}), 400);
+    $('v-evento').innerHTML = d.listas.eventos.map(e => '<option>' + esc(e) + '</option>').join('');
+    $('v-evento').value = d.diaSemana === 3 ? 'Quarta Maravilha' : 'Garimpo sexta';
+    $('n-origem').innerHTML = '<option value="">—</option>' + d.listas.origens.map(o => '<option>' + esc(o) + '</option>').join('');
+    ['v-data', 'n-data', 'c-data'].forEach(id => $(id).value = d.hoje);
+    buscar();
+  }
 }
+// Abre na hora com os dados da última visita (guardados no celular) e atualiza com a planilha em seguida
+function iniciar() {
+let cache = null;
+try { cache = JSON.parse(localStorage.getItem('gm_init') || 'null'); } catch (e) {}
+if (cache && cache.listas) aplicarInit(cache, true);
+chamar('init').then(d => {
+  try { localStorage.setItem('gm_init', JSON.stringify(d)); } catch (e) {}
+  aplicarInit(d, !cache);
+  if (cache && d.hoje !== cache.hoje) ['v-data', 'n-data', 'c-data'].forEach(id => $(id).value = d.hoje);
+}).catch(() => { if (cache && cache.listas) return; avisarPronto(); const sp = $('splash'); if (sp) sp.remove(); if (!$('tela-pin').classList.contains('aberta')) $('sub').textContent = 'ERRO AO CARREGAR'; });
+}
+
 /* ---------- retorno ao toque (visual) ---------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // faz o :active funcionar no iPhone
 
@@ -1164,5 +1346,6 @@ $('pin-ok').onclick = tentarPin;
 $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') tentarPin(); });
 buscarChaveGuardada().then(k => { S.chaveMem = k; if (k) iniciar(); else mostrarPin(); });
 </script>
+<script src="/albee/albee.js?v=15" defer></script>
 </body>
 </html>
